@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { rm } from 'node:fs/promises';
 import path from 'node:path';
 import app from './app';
+import { notifyDrawParticipants } from './lib/email';
 
 describe('API Amigo Secreto (Hono)', () => {
   after(async () => {
@@ -103,11 +104,13 @@ describe('API Amigo Secreto (Hono)', () => {
       headers: { Authorization: `Bearer ${tokenA}` },
     });
     assert.equal(shuffleRes.status, 200);
-    const { participants } = (await shuffleRes.json()) as {
+    const { participants, notifications } = (await shuffleRes.json()) as {
       participants: Array<{ _id: string; name: string; email: string; gift: string }>;
+      notifications: { total: number; sent: number; failed: number; skippedConfig: boolean };
     };
 
     assert.equal(participants.length, 4);
+    assert.equal(notifications.total, 4);
     for (const p of participants) {
       assert.ok(p.gift.length > 0, 'Todo participante deve receber um amigo secreto');
       if (p.name !== 'João') {
@@ -121,5 +124,37 @@ describe('API Amigo Secreto (Hono)', () => {
       headers: { Authorization: `Bearer ${tokenA}` },
     });
     assert.equal(delRes.status, 200);
+  });
+
+  it('envia notificações via EmailJS server-side sem expor credenciais', async () => {
+    const calls: Array<{ url: string; body: Record<string, unknown> }> = [];
+    const fakeFetch: typeof fetch = async (input, init) => {
+      calls.push({
+        url: String(input),
+        body: JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>,
+      });
+      return new Response('OK', { status: 200 });
+    };
+
+    const result = await notifyDrawParticipants(
+      [
+        { _id: '1', name: 'Ana', email: 'ana@teste.com', gift: 'Bruno' },
+        { _id: '2', name: 'Bruno', email: 'bruno@teste.com', gift: 'Ana' },
+      ],
+      {
+        serviceId: 'svc_123',
+        templateId: 'tpl_456',
+        publicKey: 'pub_789',
+        privateKey: 'prv_secret',
+      },
+      fakeFetch
+    );
+
+    assert.equal(result.skippedConfig, false);
+    assert.equal(result.total, 2);
+    assert.equal(result.sent, 2);
+    assert.equal(result.failed, 0);
+    assert.equal(calls.length, 2);
+    assert.equal(calls[0].body.accessToken, 'prv_secret');
   });
 });

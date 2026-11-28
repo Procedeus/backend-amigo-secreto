@@ -21,6 +21,13 @@ export interface AccountRecord {
   createdAt: string;
 }
 
+export interface DrawNotificationResult {
+  total: number;
+  sent: number;
+  failed: number;
+  skippedConfig: boolean;
+}
+
 export interface AppBindings {
   Variables: {
     accountId: string;

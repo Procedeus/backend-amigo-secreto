@@ -6,6 +6,7 @@ API RESTful serverless construída com **Hono** e **TypeScript**, pronta para de
 - **Hono + Web Crypto JWT (`hono/jwt`)**
 - **Segurança Nativa:** Hash de senhas via `node:crypto` (`scrypt` + `timingSafeEqual`) e isolamento de dados por `accountId` (anti-IDOR)
 - **Sorteio em Ciclo Único ($O(n)$):** Algoritmo *Fisher-Yates* com CSPRNG (`crypto.randomInt`) garantindo zero auto-sorteio
+- **Notificações Server-Side (EmailJS):** Envio automático dos resultados do sorteio diretamente pelo backend, sem expor chaves no cliente
 - **Repositório Híbrido Sem N+1:**
   - **Produção (`MONGODB_URI`):** Driver oficial `mongodb` com cache global de conexão serverless e subdocumentos embutidos
   - **Desenvolvimento Local (sem `MONGODB_URI`):** Persistência automática em `.data/local-db.json`

@@ -7,6 +7,7 @@ import {
 } from '../schemas/api.schema';
 import { getStore } from '../repositories/store';
 import { drawSecretSanta } from '../lib/shuffle';
+import { notifyDrawParticipants } from '../lib/email';
 import type { AppBindings } from '../types';
 
 export const groupsRoutes = new Hono<AppBindings>();
@@ -139,8 +140,11 @@ groupsRoutes.post('/:groupId/shuffle', async (c) => {
     return c.json({ error: 'Falha ao salvar o sorteio do grupo.' }, 500);
   }
 
+  const notifications = await notifyDrawParticipants(shuffledParticipants);
+
   return c.json({
     group: updatedGroup,
     participants: shuffledParticipants,
+    notifications,
   });
 });
