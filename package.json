@@ -1,12 +1,12 @@
 {
   "name": "api-amigo-secreto-hono",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=.env src/dev.ts",
     "dev:netlify": "netlify dev",
-    "build": "tsc --noEmit",
+    "build": "tsc --noEmit && node scripts/build.mjs",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test src/app.test.ts"
   },
